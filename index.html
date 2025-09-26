@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Expense Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            300: '#f0abfc',
+                            400: '#e879f9',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            700: '#a21caf',
+                            800: '#86198f',
+                            900: '#701a75',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .expense-item {
+            transition: all 0.3s ease;
+        }
+        
+        .expense-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #0ea5e9 0%, #d946ef 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .chart-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Nexus Expense Tracker</h1>
+            <p class="text-gray-600">Track your spending with style and precision</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Add Expense Form and Summary -->
+            <div class="lg:col-span-1 space-y-8">
+                <!-- Summary Card -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Financial Summary</h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Total Expenses</span>
+                            <span class="text-2xl font-bold text-primary-600" id="total-expenses">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">This Month</span>
+                            <span class="text-xl font-semibold text-secondary-600" id="month-expenses">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Transactions</span>
+                            <span class="text-lg font-medium text-gray-800" id="transaction-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Expense Form -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Add New Expense</h2>
+                    <form id="expense-form" class="space-y-4">
+                        <div>
+                            <label for="amount" class="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="text-gray-500">$</span>
+                                </div>
+                                <input type="number" id="amount" step="0.01" min="0" required
+                                    class="pl-8 w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                    placeholder="0.00">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                            <select id="category" required
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                <option value="">Select a category</option>
+                                <option value="Food & Dining">Food & Dining</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Bills & Utilities">Bills & Utilities</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Education">Education</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                            <input type="date" id="date" required
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
+                            <input type="text" id="description"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                placeholder="Brief description">
+                        </div>
+                        
+                        <button type="submit"
+                            class="w-full gradient-bg text-white font-semibold py-2.5 rounded-lg hover:opacity-90 transition duration-300 flex items-center justify-center">
+                            <i class="fas fa-plus-circle mr-2"></i> Add Expense
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Expense List and Filters -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Filters Card -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Filter Expenses</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="filter-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                            <select id="filter-category"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                <option value="">All Categories</option>
+                                <option value="Food & Dining">Food & Dining</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Bills & Utilities">Bills & Utilities</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Education">Education</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="filter-date" class="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+                            <select id="filter-date"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="year">This Year</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="custom-date-range" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                            <input type="date" id="start-date"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                            <input type="date" id="end-date"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between mt-6">
+                        <button id="clear-filters"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition duration-300">
+                            Clear Filters
+                        </button>
+                        <button id="apply-filters"
+                            class="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition duration-300">
+                            Apply Filters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Expense List -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-800">Recent Expenses</h2>
+                        <div class="flex space-x-2">
+                            <button id="sort-amount" class="px-3 py-1 text-sm bg-gray-100 rounded-lg hover:bg-gray-200 transition duration-300">
+                                Sort by Amount
+                            </button>
+                            <button id="sort-date" class="px-3 py-1 text-sm bg-gray-100 rounded-lg hover:bg-gray-200 transition duration-300">
+                                Sort by Date
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="expense-list" class="space-y-4">
+                        <!-- Expenses will be dynamically added here -->
+                        <div class="text-center py-8 text-gray-500" id="empty-state">
+                            <i class="fas fa-receipt text-4xl mb-3 opacity-50"></i>
+                            <p>No expenses yet. Add your first expense to get started!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Category Breakdown -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Spending by Category</h2>
+                    <div id="category-chart" class="h-40 flex items-end justify-between space-x-2 mt-6">
+                        <!-- Chart bars will be dynamically added here -->
+                        <div class="text-center text-gray-500 py-8 w-full" id="chart-empty-state">
+                            <p>Add expenses to see category breakdown</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Expense Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold text-gray-800">Edit Expense</h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="edit-form" class="space-y-4">
+                <input type="hidden" id="edit-id">
+                
+                <div>
+                    <label for="edit-amount" class="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="text-gray-500">$</span>
+                        </div>
+                        <input type="number" id="edit-amount" step="0.01" min="0" required
+                            class="pl-8 w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="edit-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                    <select id="edit-category" required
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <option value="Food & Dining">Food & Dining</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Bills & Utilities">Bills & Utilities</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Education">Education</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="edit-date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                    <input type="date" id="edit-date" required
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                </div>
+                
+                <div>
+                    <label for="edit-description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <input type="text" id="edit-description"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                </div>
+                
+                <div class="flex justify-between pt-4">
+                    <button type="button" id="delete-expense" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition duration-300">
+                        Delete
+                    </button>
+                    <div class="flex space-x-2">
+                        <button type="button" id="cancel-edit" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition duration-300">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition duration-300">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const expenseForm = document.getElementById('expense-form');
+        const expenseList = document.getElementById('expense-list');
+        const emptyState = document.getElementById('empty-state');
+        const totalExpensesElement = document.getElementById('total-expenses');
+        const monthExpensesElement = document.getElementById('month-expenses');
+        const transactionCountElement = document.getElementById('transaction-count');
+        const editModal = document.getElementById('edit-modal');
+        const editForm = document.getElementById('edit-form');
+        const closeModal = document.getElementById('close-modal');
+        const cancelEdit = document.getElementById('cancel-edit');
+        const deleteExpenseBtn = document.getElementById('delete-expense');
+        const filterCategory = document.getElementById('filter-category');
+        const filterDate = document.getElementById('filter-date');
+        const customDateRange = document.getElementById('custom-date-range');
+        const startDate = document.getElementById('start-date');
+        const endDate = document.getElementById('end-date');
+        const applyFilters = document.getElementById('apply-filters');
+        const clearFilters = document.getElementById('clear-filters');
+        const sortAmount = document.getElementById('sort-amount');
+        const sortDate = document.getElementById('sort-date');
+        const categoryChart = document.getElementById('category-chart');
+        const chartEmptyState = document.getElementById('chart-empty-state');
+
+        // Expense data
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let editingId = null;
+        let currentFilters = JSON.parse(sessionStorage.getItem('filters')) || { category: '', dateRange: 'all' };
+        let sortOrder = { amount: 'desc', date: 'desc' };
+
+        // Initialize the app
+        function init() {
+            // Set today's date as default
+            document.getElementById('date').valueAsDate = new Date();
+            
+            // Load expenses and apply filters
+            loadExpenses();
+            applyCurrentFilters();
+            updateSummary();
+            updateCategoryChart();
+            
+            // Set up event listeners
+            setupEventListeners();
+        }
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Form submission
+            expenseForm.addEventListener('submit', addExpense);
+            
+            // Modal controls
+            closeModal.addEventListener('click', closeEditModal);
+            cancelEdit.addEventListener('click', closeEditModal);
+            editForm.addEventListener('submit', saveEditedExpense);
+            deleteExpenseBtn.addEventListener('click', deleteCurrentExpense);
+            
+            // Filter controls
+            filterDate.addEventListener('change', toggleCustomDateRange);
+            applyFilters.addEventListener('click', applyFilterHandler);
+            clearFilters.addEventListener('click', clearFilterHandler);
+            
+            // Sort controls
+            sortAmount.addEventListener('click', () => sortExpenses('amount'));
+            sortDate.addEventListener('click', () => sortExpenses('date'));
+        }
+
+        // Toggle custom date range visibility
+        function toggleCustomDateRange() {
+            if (filterDate.value === 'custom') {
+                customDateRange.classList.remove('hidden');
+            } else {
+                customDateRange.classList.add('hidden');
+            }
+        }
+
+        // Add new expense
+        function addExpense(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+            const date = document.getElementById('date').value;
+            const description = document.getElementById('description').value || 'No description';
+            
+            const expense = {
+                id: Date.now(),
+                amount,
+                category,
+                date,
+                description
+            };
+            
+            expenses.push(expense);
+            saveExpenses();
+            loadExpenses();
+            updateSummary();
+            updateCategoryChart();
+            
+            // Reset form
+            expenseForm.reset();
+            document.getElementById('date').valueAsDate = new Date();
+        }
+
+        // Load expenses to the UI
+        function loadExpenses() {
+            // Clear the list
+            expenseList.innerHTML = '';
+            
+            if (expenses.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            
+            // Apply filters and sorting
+            let filteredExpenses = filterExpenses(expenses);
+            filteredExpenses = sortExpensesList(filteredExpenses);
+            
+            filteredExpenses.forEach(expense => {
+                const expenseElement = createExpenseElement(expense);
+                expenseList.appendChild(expenseElement);
+            });
+        }
+
+        // Create expense element for the list
+        function createExpenseElement(expense) {
+            const div = document.createElement('div');
+            div.className = 'expense-item bg-gray-50 rounded-xl p-4 border border-gray-200';
+            div.setAttribute('data-id', expense.id);
+            
+            const formattedDate = new Date(expense.date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            
+            const categoryColors = {
+                'Food & Dining': 'bg-red-100 text-red-800',
+                'Transportation': 'bg-blue-100 text-blue-800',
+                'Shopping': 'bg-purple-100 text-purple-800',
+                'Entertainment': 'bg-pink-100 text-pink-800',
+                'Bills & Utilities': 'bg-yellow-100 text-yellow-800',
+                'Healthcare': 'bg-green-100 text-green-800',
+                'Travel': 'bg-indigo-100 text-indigo-800',
+                'Education': 'bg-teal-100 text-teal-800',
+                'Other': 'bg-gray-100 text-gray-800'
+            };
+            
+            div.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full gradient-bg flex items-center justify-center text-white">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">$${expense.amount.toFixed(2)}</h3>
+                            <p class="text-sm text-gray-600">${expense.description}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="category-badge ${categoryColors[expense.category]}">${expense.category}</span>
+                        <p class="text-sm text-gray-500 mt-1">${formattedDate}</p>
+                    </div>
+                </div>
+                <div class="flex justify-end mt-3 space-x-2">
+                    <button class="edit-btn px-3 py-1 bg-primary-100 text-primary-700 rounded-lg text-sm hover:bg-primary-200 transition duration-300">
+                        <i class="fas fa-edit mr-1"></i> Edit
+                    </button>
+                    <button class="delete-btn px-3 py-1 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200 transition duration-300">
+                        <i class="fas fa-trash-alt mr-1"></i> Delete
+                    </button>
+                </div>
+            `;
+            
+            // Add event listeners to buttons
+            div.querySelector('.edit-btn').addEventListener('click', () => openEditModal(expense.id));
+            div.querySelector('.delete-btn').addEventListener('click', () => deleteExpense(expense.id));
+            
+            return div;
+        }
+
+        // Open edit modal with expense data
+        function openEditModal(id) {
+            const expense = expenses.find(exp => exp.id === id);
+            if (!expense) return;
+            
+            editingId = id;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-amount').value = expense.amount;
+            document.getElementById('edit-category').value = expense.category;
+            document.getElementById('edit-date').value = expense.date;
+            document.getElementById('edit-description').value = expense.description;
+            
+            editModal.classList.remove('hidden');
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+            editingId = null;
+        }
+
+        // Save edited expense
+        function saveEditedExpense(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(document.getElementById('edit-amount').value);
+            const category = document.getElementById('edit-category').value;
+            const date = document.getElementById('edit-date').value;
+            const description = document.getElementById('edit-description').value;
+            
+            const index = expenses.findIndex(exp => exp.id === editingId);
+            if (index !== -1) {
+                expenses[index] = {
+                    id: editingId,
+                    amount,
+                    category,
+                    date,
+                    description
+                };
+                
+                saveExpenses();
+                loadExpenses();
+                updateSummary();
+                updateCategoryChart();
+                closeEditModal();
+            }
+        }
+
+        // Delete the currently edited expense
+        function deleteCurrentExpense() {
+            if (editingId) {
+                deleteExpense(editingId);
+                closeEditModal();
+            }
+        }
+
+        // Delete expense by ID
+        function deleteExpense(id) {
+            if (confirm('Are you sure you want to delete this expense?')) {
+                expenses = expenses.filter(exp => exp.id !== id);
+                saveExpenses();
+                loadExpenses();
+                updateSummary();
+                updateCategoryChart();
+            }
+        }
+
+        // Apply filters to expenses
+        function applyFilterHandler() {
+            currentFilters.category = filterCategory.value;
+            currentFilters.dateRange = filterDate.value;
+            
+            if (filterDate.value === 'custom') {
+                currentFilters.startDate = startDate.value;
+                currentFilters.endDate = endDate.value;
+            } else {
+                currentFilters.startDate = '';
+                currentFilters.endDate = '';
+            }
+            
+            sessionStorage.setItem('filters', JSON.stringify(currentFilters));
+            loadExpenses();
+        }
+
+        // Clear all filters
+        function clearFilterHandler() {
+            filterCategory.value = '';
+            filterDate.value = 'all';
+            startDate.value = '';
+            endDate.value = '';
+            customDateRange.classList.add('hidden');
+            
+            currentFilters = { category: '', dateRange: 'all' };
+            sessionStorage.setItem('filters', JSON.stringify(currentFilters));
+            loadExpenses();
+        }
+
+        // Apply current filters from session storage
+        function applyCurrentFilters() {
+            if (currentFilters.category) {
+                filterCategory.value = currentFilters.category;
+            }
+            
+            if (currentFilters.dateRange) {
+                filterDate.value = currentFilters.dateRange;
+                
+                if (currentFilters.dateRange === 'custom') {
+                    customDateRange.classList.remove('hidden');
+                    if (currentFilters.startDate) startDate.value = currentFilters.startDate;
+                    if (currentFilters.endDate) endDate.value = currentFilters.endDate;
+                }
+            }
+        }
+
+        // Filter expenses based on current filters
+        function filterExpenses(expensesList) {
+            let filtered = expensesList;
+            
+            // Filter by category
+            if (currentFilters.category) {
+                filtered = filtered.filter(exp => exp.category === currentFilters.category);
+            }
+            
+            // Filter by date range
+            if (currentFilters.dateRange && currentFilters.dateRange !== 'all') {
+                const today = new Date();
+                let start, end;
+                
+                switch (currentFilters.dateRange) {
+                    case 'today':
+                        start = new Date(today);
+                        start.setHours(0, 0, 0, 0);
+                        end = new Date(today);
+                        end.setHours(23, 59, 59, 999);
+                        break;
+                    case 'week':
+                        start = new Date(today);
+                        start.setDate(today.getDate() - today.getDay());
+                        start.setHours(0, 0, 0, 0);
+                        end = new Date(today);
+                        end.setDate(today.getDate() + (6 - today.getDay()));
+                        end.setHours(23, 59, 59, 999);
+                        break;
+                    case 'month':
+                        start = new Date(today.getFullYear(), today.getMonth(), 1);
+                        end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                        end.setHours(23, 59, 59, 999);
+                        break;
+                    case 'year':
+                        start = new Date(today.getFullYear(), 0, 1);
+                        end = new Date(today.getFullYear(), 11, 31);
+                        end.setHours(23, 59, 59, 999);
+                        break;
+                    case 'custom':
+                        if (currentFilters.startDate && currentFilters.endDate) {
+                            start = new Date(currentFilters.startDate);
+                            end = new Date(currentFilters.endDate);
+                            end.setHours(23, 59, 59, 999);
+                        }
+                        break;
+                }
+                
+                if (start && end) {
+                    filtered = filtered.filter(exp => {
+                        const expDate = new Date(exp.date);
+                        return expDate >= start && expDate <= end;
+                    });
+                }
+            }
+            
+            return filtered;
+        }
+
+        // Sort expenses
+        function sortExpenses(type) {
+            sortOrder[type] = sortOrder[type] === 'asc' ? 'desc' : 'asc';
+            loadExpenses();
+            
+            // Update button text
+            if (type === 'amount') {
+                sortAmount.textContent = `Sort by Amount ${sortOrder[type] === 'asc' ? '↑' : '↓'}`;
+                sortDate.textContent = 'Sort by Date';
+            } else {
+                sortDate.textContent = `Sort by Date ${sortOrder[type] === 'asc' ? '↑' : '↓'}`;
+                sortAmount.textContent = 'Sort by Amount';
+            }
+        }
+
+        // Sort expenses list
+        function sortExpensesList(expensesList) {
+            if (sortOrder.amount !== 'none') {
+                return expensesList.sort((a, b) => {
+                    return sortOrder.amount === 'asc' ? a.amount - b.amount : b.amount - a.amount;
+                });
+            }
+            
+            if (sortOrder.date !== 'none') {
+                return expensesList.sort((a, b) => {
+                    const dateA = new Date(a.date);
+                    const dateB = new Date(b.date);
+                    return sortOrder.date === 'asc' ? dateA - dateB : dateB - dateA;
+                });
+            }
+            
+            return expensesList;
+        }
+
+        // Update summary information
+        function updateSummary() {
+            const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            totalExpensesElement.textContent = `$${total.toFixed(2)}`;
+            
+            // Calculate this month's expenses
+            const now = new Date();
+            const thisMonth = expenses.filter(exp => {
+                const expDate = new Date(exp.date);
+                return expDate.getMonth() === now.getMonth() && expDate.getFullYear() === now.getFullYear();
+            });
+            
+            const monthTotal = thisMonth.reduce((sum, exp) => sum + exp.amount, 0);
+            monthExpensesElement.textContent = `$${monthTotal.toFixed(2)}`;
+            
+            transactionCountElement.textContent = expenses.length;
+        }
+
+        // Update category chart
+        function updateCategoryChart() {
+            // Clear chart
+            categoryChart.innerHTML = '';
+            
+            if (expenses.length === 0) {
+                chartEmptyState.classList.remove('hidden');
+                categoryChart.appendChild(chartEmptyState);
+                return;
+            }
+            
+            chartEmptyState.classList.add('hidden');
+            
+            // Calculate totals by category
+            const categories = {};
+            expenses.forEach(exp => {
+                if (categories[exp.category]) {
+                    categories[exp.category] += exp.amount;
+                } else {
+                    categories[exp.category] = exp.amount;
+                }
+            });
+            
+            // Find max value for scaling
+            const maxAmount = Math.max(...Object.values(categories));
+            
+            // Create bars for each category
+            Object.entries(categories).forEach(([category, amount]) => {
+                const barContainer = document.createElement('div');
+                barContainer.className = 'flex flex-col items-center flex-1';
+                
+                const barHeight = maxAmount > 0 ? (amount / maxAmount) * 100 : 0;
+                
+                const categoryColors = {
+                    'Food & Dining': 'bg-red-500',
+                    'Transportation': 'bg-blue-500',
+                    'Shopping': 'bg-purple-500',
+                    'Entertainment': 'bg-pink-500',
+                    'Bills & Utilities': 'bg-yellow-500',
+                    'Healthcare': 'bg-green-500',
+                    'Travel': 'bg-indigo-500',
+                    'Education': 'bg-teal-500',
+                    'Other': 'bg-gray-500'
+                };
+                
+                barContainer.innerHTML = `
+                    <div class="relative w-full h-32 flex items-end">
+                        <div class="chart-bar w-full ${categoryColors[category] || 'bg-gray-500'}" style="height: ${barHeight}%"></div>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-600 text-center truncate w-full">${category}</div>
+                    <div class="text-xs font-semibold mt-1">$${amount.toFixed(2)}</div>
+                `;
+                
+                categoryChart.appendChild(barContainer);
+            });
+        }
+
+        // Save expenses to localStorage
+        function saveExpenses() {
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
